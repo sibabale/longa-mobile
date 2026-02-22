@@ -183,17 +183,12 @@ export function SelectRide({
   }, [capture, router, screenName]);
 
   const handleConfirmPress = useCallback(async () => {
-    console.log("handleConfirmPress");
-    
     if (selectedIndex === null || !items || selectedIndex < 0 || selectedIndex >= items.length)
       return;
     const selected = items[selectedIndex];
-    console.log("selected", selected);
     setConfirmError(null);
 
-    console.log("validateBeforeConfirm", validateBeforeConfirm);
     if (validateBeforeConfirm) {
-      console.log("validateBeforeConfirm is not null");
       setIsValidating(true);
       try {
         const error = await validateBeforeConfirm(selected, selectedIndex);
@@ -270,7 +265,6 @@ export function SelectRide({
           onPress={handleBackPress}
           accessibilityRole="button"
           accessibilityLabel="Go back"
-          style={({ pressed }) => (pressed ? { opacity: 0.7 } : undefined)}
         >
           <Icon name="arrow-back" size={24} color={theme.colors.title} />
         </BackButton>
@@ -387,11 +381,6 @@ export function SelectRide({
             accessibilityRole="button"
             accessibilityLabel={primaryActionLabel}
             accessibilityState={{ disabled: selectedIndex === null || isValidating }}
-            style={({ pressed }) =>
-              pressed && selectedIndex !== null && !isValidating
-                ? { opacity: 0.8 }
-                : undefined
-            }
           >
             <PrimaryActionLabel>
               {isValidating ? "Checking availability..." : primaryActionLabel}

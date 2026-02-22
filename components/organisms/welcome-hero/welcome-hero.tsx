@@ -1,10 +1,19 @@
+import { useCallback, useEffect } from "react";
 import { useTheme } from "styled-components/native";
+import { useWindowDimensions } from "react-native";
+import Animated, {
+  runOnJS,
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withTiming,
+} from "react-native-reanimated";
 
 import { Icon, Text } from "@/components/atoms";
 
 import { router } from "expo-router";
-import { useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
 import {
   ArrowButton,
   ContentSection,
@@ -15,10 +24,46 @@ import {
 
 import WelcomeImage from "@/components/atoms/images/welcome.svg";
 
+const REVERSE_PX = 16;
+const ANTICIPATION_MS = 80;
+const EXIT_MS = 350;
+
 export function WelcomeHero() {
   const theme = useTheme();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+
+  const translateX = useSharedValue(0);
+  const opacity = useSharedValue(1);
+
+  useEffect(() => {
+    translateX.value = 0;
+    opacity.value = 1;
+  }, [translateX, opacity]);
+
+  const navigate = useCallback(() => {
+    router.push("/driver-or-rider");
+  }, []);
+
+  const handlePress = useCallback(() => {
+    translateX.value = 0;
+    opacity.value = 1;
+    translateX.value = withSequence(
+      withTiming(-REVERSE_PX, { duration: ANTICIPATION_MS }),
+      withTiming(width, { duration: EXIT_MS }, () => {
+        runOnJS(navigate)();
+      }),
+    );
+    opacity.value = withSequence(
+      withTiming(1, { duration: ANTICIPATION_MS }),
+      withTiming(0, { duration: EXIT_MS }),
+    );
+  }, [navigate, opacity, width, translateX]);
+
+  const arrowAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: translateX.value }],
+    opacity: opacity.value,
+  }));
 
   return (
     <WelcomeHeroContainer testID="welcome-hero">
@@ -50,18 +95,17 @@ export function WelcomeHero() {
         </Text>
         <ArrowButton
           testID="welcome-hero-cta"
-          onPress={() => router.push("/driver-or-rider")}
+          onPress={handlePress}
           accessibilityRole="button"
           accessibilityLabel="Continue to next screen"
         >
-          {({ pressed }) => (
+          <Animated.View style={arrowAnimatedStyle}>
             <Icon
               name="arrow-forward"
               size={56}
               color={theme.colors.arrow}
-              style={pressed ? { opacity: 0.7 } : undefined}
             />
-          )}
+          </Animated.View>
         </ArrowButton>
       </ContentSection>
     </WelcomeHeroContainer>

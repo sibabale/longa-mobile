@@ -1,7 +1,11 @@
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import styled from "styled-components/native";
 
-export const ResultItemTouchable = styled(Pressable)<{ $active?: boolean }>`
+import { PressableScale } from "@/components/atoms/pressable-scale";
+
+export const ResultItemTouchable = styled(PressableScale)<{
+  $active?: boolean;
+}>`
   padding-vertical: 16px;
   padding-horizontal: 12px;
   margin-horizontal: -12px;

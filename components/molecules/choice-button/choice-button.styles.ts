@@ -1,9 +1,10 @@
-import { Pressable } from "react-native";
 import styled from "styled-components/native";
 
-export const Button = styled(Pressable)`
+import { PressableScale } from "@/components/atoms/pressable-scale";
+
+export const Button = styled(PressableScale)`
   flex: 1;
-  flex-direction: row;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   padding-vertical: 10px;

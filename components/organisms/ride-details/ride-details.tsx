@@ -5,7 +5,7 @@ import { useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "styled-components/native";
 
-import { Text } from "@/components/atoms";
+import { BreathingView, Text } from "@/components/atoms";
 import { getShortAddress } from "@/lib/address-utils";
 import { toUserFriendlyError } from "@/lib/error-utils";
 import { createBooking, isLongaApiConfigured } from "@/lib/longa-api";
@@ -176,9 +176,10 @@ export function RideDetails({
   if (isLoading) {
     return (
       <Container testID={testID}>
-        <ContentLoader
+        <BreathingView testID={`${testID}-skeleton-breathing`}>
+          <ContentLoader
           testID={`${testID}-skeleton`}
-          speed={1}
+          speed={3}
           width={width}
           height={500}
           backgroundColor={backgroundColor}
@@ -225,6 +226,7 @@ export function RideDetails({
             height={14}
           />
         </ContentLoader>
+        </BreathingView>
       </Container>
     );
   }
@@ -282,7 +284,6 @@ export function RideDetails({
           accessibilityRole="button"
           accessibilityLabel={canCreateBooking ? "Confirm ride" : "Done"}
           accessibilityState={{ disabled: isConfirming }}
-          style={({ pressed }) => (pressed && !isConfirming ? { opacity: 0.8 } : undefined)}
         >
           <DoneButtonLabel>
             {isConfirming

@@ -75,7 +75,6 @@ export function DriverPricePick({
           onPress={handleBackPress}
           accessibilityRole="button"
           accessibilityLabel="Go back"
-          style={({ pressed }) => (pressed ? { opacity: 0.7 } : undefined)}
         >
           <Icon name="arrow-back" size={24} color={theme.colors.title} />
         </BackButton>
@@ -120,9 +119,6 @@ export function DriverPricePick({
           accessibilityRole="button"
           accessibilityLabel="Continue"
           accessibilityState={{ disabled: priceCents < MIN_PRICE_CENTS }}
-          style={({ pressed }) =>
-            pressed && priceCents >= MIN_PRICE_CENTS ? { opacity: 0.8 } : undefined
-          }
         >
           <PrimaryActionLabel>Continue</PrimaryActionLabel>
         </PrimaryActionButton>

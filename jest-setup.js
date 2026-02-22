@@ -35,6 +35,34 @@ jest.mock('@react-native-community/datetimepicker', () => {
   return { __esModule: true, default: View };
 });
 
+jest.mock('react-native-reanimated', () => {
+  const { View } = require('react-native');
+  return {
+    __esModule: true,
+    default: {
+      View,
+      createAnimatedComponent: (Comp) => Comp,
+    },
+    useSharedValue: (init) => ({ value: init }),
+    useAnimatedStyle: (cb) => ({}),
+    withSpring: (val) => val,
+    withTiming: (val, opts, cb) => {
+      if (typeof cb === 'function') cb();
+      return val;
+    },
+    withRepeat: (val) => val,
+    withSequence: (...args) => args[0],
+    interpolate: (val, input, output) => output[input.indexOf(val)],
+    FadeIn: { duration: () => ({}) },
+    FadeOut: { duration: () => ({}) },
+    runOnJS: (fn) => fn,
+    Easing: {
+      ease: 'ease',
+      inOut: (e) => e,
+    },
+  };
+});
+
 jest.mock('react-content-loader/native', () => {
   const { View } = require('react-native');
   return {

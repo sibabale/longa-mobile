@@ -124,7 +124,6 @@ export function MatchSuccessPage({
           onPress={handleGoHome}
           accessibilityRole="button"
           accessibilityLabel="Go home"
-          style={({ pressed }) => (pressed ? { opacity: 0.8 } : undefined)}
         >
           <GoHomeButtonLabel>Go home</GoHomeButtonLabel>
         </GoHomeButton>

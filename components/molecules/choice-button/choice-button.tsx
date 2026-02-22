@@ -33,7 +33,7 @@ export function ChoiceButton({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      style={({ pressed }) => (pressed ? { opacity: 0.7 } : undefined)}>
+    >
       {iconSet === 'material-community' ? (
         <MaterialCommunityIcons
           name={icon as MaterialCommunityIconName}

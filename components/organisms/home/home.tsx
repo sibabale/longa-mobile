@@ -1,8 +1,7 @@
-import { Icon, Text } from "@/components/atoms";
+import { Icon, PressableScale, Text } from "@/components/atoms";
 import { useCaptureEvent } from "@/hooks/use-capture-event";
 import { useRouter } from "expo-router";
 import { useCallback } from "react";
-import { Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "styled-components/native";
 
@@ -56,13 +55,14 @@ export function Home({
         </Text>
       </TitleSection>
       <SearchSection>
-        <Pressable
+        <PressableScale
           onPress={handleSearchPress}
           accessibilityRole="button"
           accessibilityLabel={`Go to ${searchPlaceholder}`}
-          style={({ pressed }) => (pressed ? { opacity: 0.7 } : undefined)}
+          testID={`${testID}-search-button`}
+          style={{ alignSelf: "stretch" }}
         >
-          <SearchButtonWrapper testID={`${testID}-search-button`}>
+          <SearchButtonWrapper testID={`${testID}-search-button-inner`}>
             <Icon
               name="search"
               size={24}
@@ -79,7 +79,7 @@ export function Home({
               {searchPlaceholder}
             </Text>
           </SearchButtonWrapper>
-        </Pressable>
+        </PressableScale>
       </SearchSection>
     </Container>
   );

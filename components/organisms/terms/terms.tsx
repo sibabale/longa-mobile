@@ -2,7 +2,9 @@ import { Icon, Text } from "@/components/atoms";
 import { useCaptureEvent } from "@/hooks/use-capture-event";
 import { useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import { Linking, Pressable, ScrollView } from "react-native";
+import { Linking, ScrollView } from "react-native";
+
+import { PressableScale } from "@/components/atoms";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "styled-components/native";
 
@@ -81,7 +83,6 @@ export function Terms({
           onPress={handleBackPress}
           accessibilityRole="button"
           accessibilityLabel="Go back"
-          style={({ pressed }) => (pressed ? { opacity: 0.7 } : undefined)}
         >
           <Icon name="arrow-back" size={24} color={theme.colors.title} />
         </BackButton>
@@ -119,11 +120,10 @@ export function Terms({
             We encourage you to read our updated Terms in full
           </Text>
           <LinksSection>
-            <Pressable
+            <PressableScale
               onPress={handleTermsLinkPress}
               accessibilityRole="link"
               accessibilityLabel="Terms of Use"
-              style={({ pressed }) => (pressed ? { opacity: 0.7 } : undefined)}
             >
               <Text
                 fontSize="15px"
@@ -134,12 +134,11 @@ export function Terms({
               >
                 Terms of Use
               </Text>
-            </Pressable>
-            <Pressable
+            </PressableScale>
+            <PressableScale
               onPress={handlePrivacyLinkPress}
               accessibilityRole="link"
               accessibilityLabel="Privacy Notice"
-              style={({ pressed }) => (pressed ? { opacity: 0.7 } : undefined)}
             >
               <Text
                 fontSize="15px"
@@ -150,9 +149,9 @@ export function Terms({
               >
                 Privacy Notice
               </Text>
-            </Pressable>
+            </PressableScale>
           </LinksSection>
-          <Pressable
+          <PressableScale
             onPress={handleCheckboxPress}
             accessibilityRole="checkbox"
             accessibilityState={{ checked: accepted }}
@@ -182,7 +181,7 @@ export function Terms({
                 least 18 years of age.
               </AgreementText>
             </CheckboxRow>
-          </Pressable>
+          </PressableScale>
         </ScrollContent>
       </ScrollView>
       <ActionContainer style={{ paddingBottom: insets.bottom + 24 }}>
@@ -193,9 +192,6 @@ export function Terms({
           accessibilityRole="button"
           accessibilityLabel="Confirm"
           accessibilityState={{ disabled: !accepted }}
-          style={({ pressed }) =>
-            pressed && accepted ? { opacity: 0.8 } : undefined
-          }
         >
           <PrimaryActionLabel>Accept Terms</PrimaryActionLabel>
         </PrimaryActionButton>

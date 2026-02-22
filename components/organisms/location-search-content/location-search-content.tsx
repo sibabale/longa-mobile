@@ -1,5 +1,7 @@
 import { Image } from "expo-image";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
+
+import { PressableScale } from "@/components/atoms";
 import { useTheme } from "styled-components/native";
 
 import { Text } from "@/components/atoms";
@@ -87,7 +89,7 @@ export function LocationSearchContent({
         return (
           <View key={index}>
             {isSelectable ? (
-              <Pressable
+              <PressableScale
                 onPress={() => onItemPress?.(index)}
                 accessibilityRole="button"
                 accessibilityLabel={
@@ -96,10 +98,11 @@ export function LocationSearchContent({
                     : `Select ${item.driver}, ${item.date} ${item.time}`
                 }
                 accessibilityState={{ selected: selectedIndex === index }}
-                style={({ pressed }) => (pressed ? { opacity: 0.7 } : undefined)}
+                testID={`${testID}-pressable-${index}`}
+                style={{ width: "100%" }}
               >
                 {content}
-              </Pressable>
+              </PressableScale>
             ) : (
               content
             )}

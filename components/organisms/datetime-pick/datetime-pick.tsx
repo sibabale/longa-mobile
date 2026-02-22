@@ -5,6 +5,7 @@ import type { Href } from "expo-router";
 import { useRouter } from "expo-router";
 import React, { useCallback, useState } from "react";
 import { Modal, Platform, Pressable, View } from "react-native";
+import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "styled-components/native";
 
@@ -201,7 +202,6 @@ export function DateTimePick({
           onPress={handleBackPress}
           accessibilityRole="button"
           accessibilityLabel="Go back"
-          style={({ pressed }) => (pressed ? { opacity: 0.7 } : undefined)}
         >
           <Icon name="arrow-back" size={24} color={theme.colors.title} />
         </BackButton>
@@ -290,23 +290,36 @@ export function DateTimePick({
       <View
         style={{ paddingHorizontal: 24, paddingBottom: insets.bottom + 24 }}
       >
-        {validationError && (
-          <Text
-            testID={`${testID}-validation-error`}
-            fontSize="15px"
-            fontFamily={theme.fonts.regular}
-            color={theme.colors.error ?? "#dc3545"}
-            style={{ marginBottom: 12, textAlign: "center" }}
-          >
-            {validationError}
-          </Text>
-        )}
+        <View
+          style={{
+            minHeight: 24,
+            marginBottom: 12,
+            justifyContent: "center",
+          }}
+        >
+          {validationError && (
+            <Animated.View
+              testID={`${testID}-validation-error`}
+              entering={FadeIn.duration(280)}
+              exiting={FadeOut.duration(200)}
+              pointerEvents="box-none"
+            >
+              <Text
+                fontSize="15px"
+                fontFamily={theme.fonts.regular}
+                color={theme.colors.error ?? "#dc3545"}
+                textAlign="center"
+              >
+                {validationError}
+              </Text>
+            </Animated.View>
+          )}
+        </View>
         <PrimaryActionButton
           testID={`${testID}-confirm-button`}
           onPress={handleConfirmPress}
           accessibilityRole="button"
           accessibilityLabel={primaryActionLabel}
-          style={({ pressed }) => (pressed ? { opacity: 0.8 } : undefined)}
         >
           <PrimaryActionLabel>{primaryActionLabel}</PrimaryActionLabel>
         </PrimaryActionButton>

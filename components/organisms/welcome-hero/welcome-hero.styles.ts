@@ -1,12 +1,14 @@
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import styled from "styled-components/native";
+
+import { PressableScale } from "@/components/atoms/pressable-scale";
 
 export const TitleBlock = styled.View`
   align-items: center;
   margin-bottom: 20px;
 `;
 
-export const ArrowButton = styled(Pressable)`
+export const ArrowButton = styled(PressableScale)`
   margin-top: 40px;
   padding-vertical: 48px;
   align-items: center;

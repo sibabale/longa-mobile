@@ -25,6 +25,7 @@ export const SearchSection = styled.View`
 `;
 
 export const SearchButtonWrapper = styled.View`
+  flex: 1;
   flex-direction: row;
   align-items: center;
   height: 48px;

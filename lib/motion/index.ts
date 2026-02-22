@@ -1,0 +1,6 @@
+export {
+  SPRING_TOUCH_FEEDBACK,
+  SPRING_TRANSITION,
+  PRESSED_SCALE,
+  BREATHING_CYCLE_MS,
+} from "./motion-config";

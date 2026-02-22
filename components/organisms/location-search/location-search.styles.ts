@@ -1,5 +1,7 @@
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import styled from "styled-components/native";
+
+import { PressableScale } from "@/components/atoms/pressable-scale";
 
 export const LocationSearchContainer = styled(View)`
   flex: 1;
@@ -11,6 +13,11 @@ export const HeaderRow = styled.View`
   align-items: center;
   padding-horizontal: 24px;
   padding-top: 8px;
+`;
+
+export const BackButton = styled(PressableScale)`
+  padding: 8px;
+  margin-right: 8px;
 `;
 
 export const TitleSection = styled.View`
@@ -51,7 +58,9 @@ export const PrimaryActionContainer = styled.View`
   padding-bottom: 24px;
 `;
 
-export const PrimaryActionButton = styled(Pressable)<{ disabled?: boolean }>`
+export const PrimaryActionButton = styled(PressableScale)<{
+  disabled?: boolean;
+}>`
   width: 100%;
   background-color: ${(props) =>
     props.disabled ? props.theme.colors.tagline : "#000000"};
@@ -59,7 +68,6 @@ export const PrimaryActionButton = styled(Pressable)<{ disabled?: boolean }>`
   padding-vertical: 16px;
   align-items: center;
   justify-content: center;
-  opacity: ${(props) => (props.disabled ? 0.5 : 1)};
 `;
 
 export const PrimaryActionLabel = styled.Text`

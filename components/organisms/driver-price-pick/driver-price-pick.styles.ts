@@ -1,5 +1,7 @@
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import styled from "styled-components/native";
+
+import { PressableScale } from "@/components/atoms/pressable-scale";
 
 export const Container = styled(View)`
   flex: 1;
@@ -13,7 +15,7 @@ export const HeaderRow = styled.View`
   padding-top: 8px;
 `;
 
-export const BackButton = styled(Pressable)`
+export const BackButton = styled(PressableScale)`
   padding: 8px;
   margin-right: 8px;
 `;
@@ -29,7 +31,7 @@ export const ContentSection = styled.View`
   padding-horizontal: 24px;
 `;
 
-export const PrimaryActionButton = styled(Pressable)`
+export const PrimaryActionButton = styled(PressableScale)`
   width: 100%;
   background-color: #000000;
   border-radius: 100px;

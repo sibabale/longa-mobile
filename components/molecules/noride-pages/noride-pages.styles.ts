@@ -1,5 +1,7 @@
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import styled from "styled-components/native";
+
+import { PressableScale } from "@/components/atoms/pressable-scale";
 
 export const Container = styled.View`
   flex: 1;
@@ -12,7 +14,7 @@ export const ContentWrapper = styled.View`
   padding-vertical: 24px;
 `;
 
-export const NotifyButton = styled(Pressable)`
+export const NotifyButton = styled(PressableScale)`
   width: 100%;
   background-color: #000000;
   border-radius: 100px;

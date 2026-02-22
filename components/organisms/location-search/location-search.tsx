@@ -5,7 +5,6 @@ import type { LocationResult } from "@/lib/mapbox-search";
 import type { Href } from "expo-router";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "styled-components/native";
 
@@ -15,6 +14,7 @@ import { LocationSuggestionsContent } from "@/components/organisms/location-sugg
 import data from "./data.json";
 import { LocationSearchLoading } from "./location-search-loading";
 import {
+  BackButton,
   ContentArea,
   HeaderRow,
   LocationSearchContainer,
@@ -224,19 +224,14 @@ export function LocationSearch({
   return (
     <LocationSearchContainer testID={testID}>
       <HeaderRow style={{ paddingTop: insets.top + 8 }}>
-        <Pressable
+        <BackButton
           testID={`${testID}-back-button`}
           onPress={handleBackPress}
           accessibilityRole="button"
           accessibilityLabel="Go back"
-          style={({ pressed }) => ({
-            padding: 8,
-            marginRight: 8,
-            opacity: pressed ? 0.7 : 1,
-          })}
         >
           <Icon name="arrow-back" size={24} color={theme.colors.title} />
-        </Pressable>
+        </BackButton>
       </HeaderRow>
       <TitleSection>
         <Text
