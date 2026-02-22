@@ -37,6 +37,19 @@ describe('DateTimePage', () => {
     expect(screen.getByText('From Airport')).toBeOnTheScreen();
   });
 
+  it('displays short address for long pickup and destination', () => {
+    renderWithTheme(
+      <DateTimePage
+        pickupLocation="Sandton, Johannesburg, Gauteng, South Africa"
+        destinationName="Mount Fletcher, Eastern Cape, South Africa"
+      />
+    );
+    expect(
+      screen.getByText('When do you want to leave for Mount Fletcher?')
+    ).toBeOnTheScreen();
+    expect(screen.getByText('From Sandton')).toBeOnTheScreen();
+  });
+
   it('renders the back button', () => {
     renderWithTheme(<DateTimePage />);
     expect(
@@ -114,6 +127,32 @@ describe('DateTimePage', () => {
   it('Confirm button is pressable', () => {
     renderWithTheme(<DateTimePage />);
     fireEvent.press(screen.getByRole('button', { name: 'Confirm' }));
+  });
+
+  it('shows validation error when departure time is in the past and Confirm pressed', () => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date('2025-01-01T12:00:00Z'));
+    renderWithTheme(
+      <DateTimePage defaultDate={new Date('2025-01-01T11:00:00Z')} />
+    );
+    fireEvent.press(screen.getByRole('button', { name: 'Confirm' }));
+    expect(
+      screen.getByText('Departure time must be in the future.')
+    ).toBeOnTheScreen();
+    jest.useRealTimers();
+  });
+
+  it('shows validation error when departure time is more than 30 days away', () => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date('2025-01-01T12:00:00Z'));
+    renderWithTheme(
+      <DateTimePage defaultDate={new Date('2025-02-05T12:00:00Z')} />
+    );
+    fireEvent.press(screen.getByRole('button', { name: 'Confirm' }));
+    expect(
+      screen.getByText('Departure time must be within 30 days from now.')
+    ).toBeOnTheScreen();
+    jest.useRealTimers();
   });
 
   it('See terms link is pressable', () => {

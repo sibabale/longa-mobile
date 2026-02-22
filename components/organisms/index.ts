@@ -9,3 +9,4 @@ export { RideDetails } from "./ride-details";
 export { SelectRide } from "./select-ride";
 export { Terms } from "./terms";
 export { Trips } from "./trips";
+export { DriverPricePick } from "./driver-price-pick";

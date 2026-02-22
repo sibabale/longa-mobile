@@ -1,5 +1,8 @@
 import '@testing-library/jest-native/extend-expect';
 
+process.env.EXPO_PUBLIC_LONGA_API_URL =
+  process.env.EXPO_PUBLIC_LONGA_API_URL || 'https://api.example.com';
+
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
   SafeAreaProvider: ({ children }) => children,
@@ -45,16 +48,27 @@ jest.mock('react-content-loader/native', () => {
 
 const mockRouterPush = jest.fn();
 const mockRouterBack = jest.fn();
+const mockRouterReplace = jest.fn();
 
 jest.mock('expo-notifications', () => ({
   requestPermissionsAsync: jest.fn().mockResolvedValue({ status: 'granted' }),
   getPermissionsAsync: jest.fn().mockResolvedValue({ status: 'granted' }),
 }));
 
+jest.mock('@react-native-community/netinfo', () => ({
+  addEventListener: jest.fn(() => jest.fn()),
+  fetch: jest.fn().mockResolvedValue({ isConnected: true }),
+}));
+
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ back: mockRouterBack, push: mockRouterPush }),
+  useRouter: () => ({
+    back: mockRouterBack,
+    push: mockRouterPush,
+    replace: mockRouterReplace,
+  }),
+  useFocusEffect: (cb) => cb?.(),
   useLocalSearchParams: () => ({}),
-  router: { push: jest.fn(), back: jest.fn() },
+  router: { push: jest.fn(), back: jest.fn(), replace: jest.fn() },
   useSegments: () => [],
   usePathname: () => '/',
 }));

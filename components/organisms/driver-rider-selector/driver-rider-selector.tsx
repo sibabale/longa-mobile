@@ -66,6 +66,7 @@ export function DriverRiderSelector() {
             label="Driver"
             onPress={() => {
               capture("driver_rider_driver_pressed", { screen: "driver-or-rider" });
+              router.push("/(flow)/driver-pickup");
             }}
             accessibilityLabel="I am a driver"
           />

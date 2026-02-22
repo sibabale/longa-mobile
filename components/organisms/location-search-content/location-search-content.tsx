@@ -16,6 +16,8 @@ export type RideItem = {
   date: string;
   time: string;
   price: string;
+  /** Trip ID from API; used when navigating to ride details */
+  tripId?: string;
 };
 
 export type LocationSearchContentProps = {
@@ -66,7 +68,7 @@ export function LocationSearchContent({
                   color={theme.colors.title}
                   testID={`${testID}-driver-${index}`}
                 >
-                  {item.driver} • {item.price}
+                  {item.price ? `${item.driver} • ${item.price}` : item.driver}
                 </Text>
                 <Text
                   fontSize="14px"
@@ -88,7 +90,11 @@ export function LocationSearchContent({
               <Pressable
                 onPress={() => onItemPress?.(index)}
                 accessibilityRole="button"
-                accessibilityLabel={`Select ${item.driver}, ${item.date} ${item.time}, ${item.price}`}
+                accessibilityLabel={
+                  item.price
+                    ? `Select ${item.driver}, ${item.date} ${item.time}, ${item.price}`
+                    : `Select ${item.driver}, ${item.date} ${item.time}`
+                }
                 accessibilityState={{ selected: selectedIndex === index }}
                 style={({ pressed }) => (pressed ? { opacity: 0.7 } : undefined)}
               >

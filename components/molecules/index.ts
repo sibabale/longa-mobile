@@ -6,3 +6,5 @@ export { NoridePages } from "./noride-pages";
 export type { NoridePagesProps } from "./noride-pages";
 export { InfoRow } from "./info-row";
 export type { InfoRowProps } from "./info-row";
+export { PriceInput } from "./price-input";
+export type { PriceInputProps } from "./price-input";

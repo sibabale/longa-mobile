@@ -2,10 +2,15 @@ import { Pressable, View } from "react-native";
 import styled from "styled-components/native";
 
 export const ResultItemTouchable = styled(Pressable)<{ $active?: boolean }>`
-  padding: 16px;
-  border-radius: 8px;
+  padding-vertical: 16px;
+  padding-horizontal: 12px;
+  margin-horizontal: -12px;
+  border-radius: 12px;
   border-width: 2px;
-  border-color: ${(props) => (props.$active ? "#000000" : "transparent")};
+  background-color: ${(props) =>
+    props.$active ? props.theme.colors.surface : "transparent"};
+  border-color: ${(props) =>
+    props.$active ? props.theme.colors.title : "transparent"};
 `;
 
 export const ResultRow = styled.View`

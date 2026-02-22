@@ -52,6 +52,8 @@ export type DateTimePickProps = {
   primaryActionHref?: Href;
   primaryActionGetParams?: (selectedDate: Date) => Record<string, string>;
   defaultDate?: Date;
+  /** Returns error message to show and block navigation, or null to allow. */
+  validateBeforeNavigate?: (date: Date) => string | null;
 };
 
 export function DateTimePick({
@@ -63,11 +65,13 @@ export function DateTimePick({
   primaryActionHref,
   primaryActionGetParams,
   defaultDate = new Date(),
+  validateBeforeNavigate,
 }: DateTimePickProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const capture = useCaptureEvent();
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   const [selectedDate, setSelectedDate] = useState<Date>(() => {
     const d = new Date(defaultDate);
@@ -127,6 +131,14 @@ export function DateTimePick({
   );
 
   const handleConfirmPress = useCallback(() => {
+    setValidationError(null);
+    if (validateBeforeNavigate) {
+      const error = validateBeforeNavigate(selectedDate);
+      if (error) {
+        setValidationError(error);
+        return;
+      }
+    }
     capture(`${screenName.toLowerCase()}_confirm_pressed`, {
       screen: screenName,
       date: selectedDate.toISOString(),
@@ -149,6 +161,7 @@ export function DateTimePick({
     router,
     screenName,
     selectedDate,
+    validateBeforeNavigate,
   ]);
 
   const handleTermsPress = useCallback(() => {
@@ -277,6 +290,17 @@ export function DateTimePick({
       <View
         style={{ paddingHorizontal: 24, paddingBottom: insets.bottom + 24 }}
       >
+        {validationError && (
+          <Text
+            testID={`${testID}-validation-error`}
+            fontSize="15px"
+            fontFamily={theme.fonts.regular}
+            color={theme.colors.error ?? "#dc3545"}
+            style={{ marginBottom: 12, textAlign: "center" }}
+          >
+            {validationError}
+          </Text>
+        )}
         <PrimaryActionButton
           testID={`${testID}-confirm-button`}
           onPress={handleConfirmPress}

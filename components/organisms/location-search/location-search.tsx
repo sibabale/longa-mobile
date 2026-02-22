@@ -1,5 +1,7 @@
 import { Icon, Text } from "@/components/atoms";
 import { useCaptureEvent } from "@/hooks/use-capture-event";
+import { useMapboxLocationSearch } from "@/hooks/use-mapbox-location-search";
+import type { LocationResult } from "@/lib/mapbox-search";
 import type { Href } from "expo-router";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -28,6 +30,8 @@ import {
 export type PrimaryActionContext = {
   selected: LocationSuggestionItem | null;
   searchText: string;
+  /** Present when useMapboxSearch is true and user selected a Mapbox result */
+  locationResult?: LocationResult | null;
 };
 
 export type PrimaryAction = {
@@ -43,7 +47,20 @@ export type LocationSearchProps = {
   placeholder: string;
   primaryAction?: PrimaryAction;
   suggestionsData?: LocationSuggestionItem[];
+  /** Use Mapbox API for live location suggestions instead of static suggestionsData */
+  useMapboxSearch?: boolean;
+  proximity?: string;
+  country?: string;
 };
+
+function mapboxToSuggestion(
+  s: { name: string; full_address?: string; place_formatted: string }
+): LocationSuggestionItem {
+  return {
+    location: s.name,
+    fullAddress: s.full_address ?? s.place_formatted,
+  };
+}
 
 export function LocationSearch({
   title,
@@ -52,21 +69,40 @@ export function LocationSearch({
   placeholder,
   primaryAction,
   suggestionsData,
+  useMapboxSearch = false,
+  proximity,
+  country,
 }: LocationSearchProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const capture = useCaptureEvent();
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!useMapboxSearch);
   const [searchText, setSearchText] = useState("");
   const [selectedSuggestion, setSelectedSuggestion] = useState<
     LocationSuggestionItem | null
   >(null);
+  const [locationResult, setLocationResult] = useState<LocationResult | null>(
+    null
+  );
+
+  const {
+    suggestions: mapboxSuggestions,
+    isLoading: mapboxLoading,
+    search: mapboxSearch,
+    selectSuggestion: mapboxSelectSuggestion,
+  } = useMapboxLocationSearch({
+    proximity,
+    country,
+    debounceMs: 300,
+  });
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 6000);
-    return () => clearTimeout(timer);
-  }, []);
+    if (!useMapboxSearch) {
+      const timer = setTimeout(() => setIsLoading(false), 6000);
+      return () => clearTimeout(timer);
+    }
+  }, [useMapboxSearch]);
 
   const handleBackPress = useCallback(() => {
     capture(`${screenName.toLowerCase()}_back_pressed`, { screen: screenName });
@@ -83,6 +119,10 @@ export function LocationSearch({
     (text: string) => {
       setSearchText(text);
       setSelectedSuggestion(null);
+      setLocationResult(null);
+      if (useMapboxSearch) {
+        mapboxSearch(text);
+      }
       if (text.length > 0) {
         capture(`${screenName.toLowerCase()}_search_typed`, {
           screen: screenName,
@@ -90,10 +130,23 @@ export function LocationSearch({
         });
       }
     },
-    [capture, screenName],
+    [capture, mapboxSearch, screenName, useMapboxSearch],
   );
 
-  const handleSuggestionPress = useCallback(
+  const handleMapboxSuggestionPress = useCallback(
+    async (item: LocationSuggestionItem, mapboxId: string) => {
+      setSelectedSuggestion(item);
+      capture(`${screenName.toLowerCase()}_suggestion_selected`, {
+        screen: screenName,
+        location: item.location,
+      });
+      const result = await mapboxSelectSuggestion(mapboxId);
+      setLocationResult(result ?? null);
+    },
+    [capture, mapboxSelectSuggestion, screenName],
+  );
+
+  const handleStaticSuggestionPress = useCallback(
     (item: LocationSuggestionItem) => {
       setSelectedSuggestion(item);
       capture(`${screenName.toLowerCase()}_suggestion_selected`, {
@@ -105,7 +158,9 @@ export function LocationSearch({
   );
 
   const handlePrimaryActionPress = useCallback(() => {
-    if (suggestionsData) {
+    if (useMapboxSearch) {
+      if (!primaryAction || !locationResult) return;
+    } else if (suggestionsData) {
       if (!primaryAction || !selectedSuggestion) return;
     } else {
       if (!primaryAction || searchText.length < 2) return;
@@ -116,6 +171,7 @@ export function LocationSearch({
     const params = primaryAction.getParams?.({
       selected: selectedSuggestion ?? null,
       searchText,
+      locationResult: useMapboxSearch ? locationResult ?? null : undefined,
     });
     if (params && Object.keys(params).length > 0) {
       router.push({
@@ -127,19 +183,29 @@ export function LocationSearch({
     }
   }, [
     capture,
+    locationResult,
     primaryAction,
     router,
     screenName,
     searchText.length,
     selectedSuggestion,
     suggestionsData,
+    useMapboxSearch,
   ]);
 
-  const isPrimaryActionDisabled = suggestionsData
-    ? !primaryAction || !selectedSuggestion
-    : !primaryAction || searchText.length < 2;
+  const isPrimaryActionDisabled = useMapboxSearch
+    ? !primaryAction || !locationResult
+    : suggestionsData
+      ? !primaryAction || !selectedSuggestion
+      : !primaryAction || searchText.length < 2;
+
+  const mapboxSuggestionsAsItems = useMemo(
+    () => mapboxSuggestions.map(mapboxToSuggestion),
+    [mapboxSuggestions]
+  );
 
   const filteredSuggestions = useMemo(() => {
+    if (useMapboxSearch) return mapboxSuggestionsAsItems;
     if (!suggestionsData) return [];
     const query = searchText.trim().toLowerCase();
     if (!query) return [];
@@ -148,7 +214,12 @@ export function LocationSearch({
         item.location.toLowerCase().includes(query) ||
         item.fullAddress.toLowerCase().includes(query)
     );
-  }, [suggestionsData, searchText]);
+  }, [
+    mapboxSuggestionsAsItems,
+    searchText,
+    suggestionsData,
+    useMapboxSearch,
+  ]);
 
   return (
     <LocationSearchContainer testID={testID}>
@@ -202,11 +273,29 @@ export function LocationSearch({
       <ContentArea>
         {isLoading ? (
           <LocationSearchLoading testID={`${testID}-loading`} />
-        ) : suggestionsData ? (
+        ) : useMapboxSearch && mapboxLoading && searchText.length > 0 && filteredSuggestions.length === 0 ? (
+          <LocationSearchLoading testID={`${testID}-loading`} />
+        ) : useMapboxSearch || suggestionsData ? (
           <LocationSuggestionsContent
             items={filteredSuggestions}
             selectedItem={selectedSuggestion}
-            onItemPress={handleSuggestionPress}
+            onItemPress={
+              useMapboxSearch
+                ? (item) => {
+                    const idx = mapboxSuggestionsAsItems.findIndex(
+                      (s) =>
+                        s.location === item.location &&
+                        s.fullAddress === item.fullAddress
+                    );
+                    if (idx >= 0 && mapboxSuggestions[idx]) {
+                      handleMapboxSuggestionPress(
+                        item,
+                        mapboxSuggestions[idx].mapbox_id
+                      );
+                    }
+                  }
+                : handleStaticSuggestionPress
+            }
             testID={`${testID}-suggestions`}
           />
         ) : primaryAction ? null : (

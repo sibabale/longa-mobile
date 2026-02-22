@@ -50,4 +50,37 @@ describe("NoridePages", () => {
     fireEvent.press(screen.getByRole("button", { name: "Notify me" }));
     expect(onPress).toHaveBeenCalledTimes(1);
   });
+
+  it("shows loading state and disables button when isLoading is true", () => {
+    const onPress = jest.fn();
+    renderWithTheme(
+      <NoridePages
+        header="Header"
+        subheading="Sub"
+        buttonLabel="Notify me"
+        onButtonPress={onPress}
+        isLoading
+      />
+    );
+    const button = screen.getByRole("button", { name: "Loading" });
+    expect(button).toBeOnTheScreen();
+    expect(button.props.accessibilityState?.disabled).toBe(true);
+    expect(screen.getByText("Loading...")).toBeOnTheScreen();
+    fireEvent.press(button);
+    expect(onPress).not.toHaveBeenCalled();
+  });
+
+  it("hides button when showButton is false", () => {
+    renderWithTheme(
+      <NoridePages
+        header="Header"
+        subheading="Sub"
+        buttonLabel="Notify me"
+        onButtonPress={() => {}}
+        showButton={false}
+      />
+    );
+    expect(screen.queryByRole("button", { name: "Notify me" })).not.toBeOnTheScreen();
+    expect(screen.getByText("Header")).toBeOnTheScreen();
+  });
 });

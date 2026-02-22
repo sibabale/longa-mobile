@@ -6,6 +6,13 @@ export type RideDetailsPageProps = {
   destinationName?: string;
   selectedDateTime?: string;
   selectedIndex?: string;
+  selectedDriver?: string;
+  selectedPrice?: string;
+  tripId?: string;
+  pickupLat?: string;
+  pickupLng?: string;
+  destinationLat?: string;
+  destinationLng?: string;
 };
 
 export function RideDetailsPage({
@@ -13,6 +20,13 @@ export function RideDetailsPage({
   destinationName,
   selectedDateTime,
   selectedIndex,
+  selectedDriver,
+  selectedPrice,
+  tripId,
+  pickupLat,
+  pickupLng,
+  destinationLat,
+  destinationLng,
 }: RideDetailsPageProps = {}) {
   usePageTracking("RideDetails");
 
@@ -27,6 +41,13 @@ export function RideDetailsPage({
       destinationName={destinationName}
       selectedDateTime={selectedDateTime}
       selectedIndex={selectedIndexNum}
+      selectedDriver={selectedDriver}
+      selectedPrice={selectedPrice}
+      tripId={tripId}
+      pickupLat={pickupLat}
+      pickupLng={pickupLng}
+      destinationLat={destinationLat}
+      destinationLng={destinationLng}
     />
   );
 }

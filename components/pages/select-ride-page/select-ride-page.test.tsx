@@ -1,8 +1,9 @@
 import type { RideItem } from "@/components/organisms/location-search-content";
 import React from "react";
-import { render, screen, fireEvent } from "@testing-library/react-native";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react-native";
 import { ThemeProvider } from "styled-components/native";
 import { ThemeProvider as NavThemeProvider } from "@react-navigation/native";
+import * as Notifications from "expo-notifications";
 
 import { SelectRidePage } from "./select-ride-page";
 import { lightTheme } from "@/theme/styled-theme";
@@ -42,8 +43,8 @@ describe("SelectRidePage", () => {
     ).toBeOnTheScreen();
   });
 
-  it("renders loading state initially", () => {
-    renderWithTheme(<SelectRidePage />);
+  it("renders loading state when isLoading is true", () => {
+    renderWithTheme(<SelectRidePage isLoading />);
     expect(screen.getByTestId("select-ride-page-loading")).toBeOnTheScreen();
   });
 
@@ -96,10 +97,8 @@ describe("SelectRidePage", () => {
     fireEvent.press(screen.getByRole("button", { name: "Confirm ride" }));
   });
 
-  it("renders empty state when no rides available", () => {
-    renderWithTheme(
-      <SelectRidePage isLoading={false} items={[]} />
-    );
+  it("renders empty state with friendly message when no rides (successful fetch)", () => {
+    renderWithTheme(<SelectRidePage isLoading={false} items={[]} />);
     expect(screen.getByText("No matching rides for now")).toBeOnTheScreen();
     expect(
       screen.getByText("Should we notify you when there is a match")
@@ -107,6 +106,18 @@ describe("SelectRidePage", () => {
     expect(
       screen.getByRole("button", { name: "Notify me" })
     ).toBeOnTheScreen();
+  });
+
+  it("renders error message when fetch failed", () => {
+    renderWithTheme(
+      <SelectRidePage
+        isLoading={false}
+        items={[]}
+        fetchError="Failed to load trips"
+      />
+    );
+    expect(screen.getByText("Something went wrong")).toBeOnTheScreen();
+    expect(screen.getByText("Failed to load trips")).toBeOnTheScreen();
   });
 
   it("Notify me button is pressable in empty state", () => {
@@ -150,6 +161,25 @@ describe("SelectRidePage", () => {
   it("does not render trip summary when no params provided", () => {
     renderWithRides();
     expect(screen.queryByTestId("select-ride-page-trip-summary")).not.toBeOnTheScreen();
+  });
+
+  it("shows Open Settings when notification permission is denied", async () => {
+    jest.spyOn(Notifications, "getPermissionsAsync").mockResolvedValue({
+      status: "denied",
+      expires: "never",
+    });
+    renderWithTheme(<SelectRidePage isLoading={false} items={[]} />);
+    await waitFor(() => {
+      expect(screen.getByText("Notifications are off")).toBeOnTheScreen();
+      expect(
+        screen.getByText(
+          "Open Settings to enable notifications for matching rides."
+        )
+      ).toBeOnTheScreen();
+      expect(
+        screen.getByRole("button", { name: "Open Settings" })
+      ).toBeOnTheScreen();
+    });
   });
 
   it("has stable test IDs for key interactive elements", () => {

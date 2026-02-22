@@ -7,6 +7,13 @@ export type TermsPageProps = {
   destinationName?: string;
   selectedDateTime?: string;
   selectedIndex?: string;
+  selectedDriver?: string;
+  selectedPrice?: string;
+  tripId?: string;
+  pickupLat?: string;
+  pickupLng?: string;
+  destinationLat?: string;
+  destinationLng?: string;
 };
 
 export function TermsPage({
@@ -14,6 +21,13 @@ export function TermsPage({
   destinationName,
   selectedDateTime,
   selectedIndex,
+  selectedDriver,
+  selectedPrice,
+  tripId,
+  pickupLat,
+  pickupLng,
+  destinationLat,
+  destinationLng,
 }: TermsPageProps = {}) {
   usePageTracking("Terms");
   const router = useRouter();
@@ -26,6 +40,13 @@ export function TermsPage({
         ...(destinationName && { destinationName }),
         ...(selectedDateTime && { selectedDateTime }),
         ...(selectedIndex !== undefined && { selectedIndex }),
+        ...(selectedDriver && { selectedDriver }),
+        ...(selectedPrice && { selectedPrice }),
+        ...(tripId && { tripId }),
+        ...(pickupLat && { pickupLat }),
+        ...(pickupLng && { pickupLng }),
+        ...(destinationLat && { destinationLat }),
+        ...(destinationLng && { destinationLng }),
       },
     } as Parameters<typeof router.push>[0]);
   };

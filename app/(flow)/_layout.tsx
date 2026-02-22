@@ -16,6 +16,12 @@ export default function FlowLayout() {
       <Stack.Screen name="select-ride" />
       <Stack.Screen name="terms" />
       <Stack.Screen name="ride-details" />
+      <Stack.Screen name="driver-pickup" />
+      <Stack.Screen name="driver-destination" />
+      <Stack.Screen name="driver-datetime" />
+      <Stack.Screen name="driver-price" />
+      <Stack.Screen name="driver-select-ride" />
+      <Stack.Screen name="match-success" />
     </Stack>
   );
 }

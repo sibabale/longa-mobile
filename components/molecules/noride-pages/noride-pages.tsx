@@ -14,9 +14,11 @@ export type NoridePagesProps = {
   header: string;
   subheading: string;
   buttonLabel: string;
-  onButtonPress: () => void;
+  onButtonPress: () => void | Promise<void>;
   testID?: string;
   containerStyle?: StyleProp<ViewStyle>;
+  isLoading?: boolean;
+  showButton?: boolean;
 };
 
 export function NoridePages({
@@ -26,6 +28,8 @@ export function NoridePages({
   onButtonPress,
   testID = "noride-pages",
   containerStyle,
+  isLoading = false,
+  showButton = true,
 }: NoridePagesProps) {
   const theme = useTheme();
 
@@ -52,15 +56,24 @@ export function NoridePages({
           {subheading}
         </Text>
       </ContentWrapper>
+      {showButton && (
       <NotifyButton
         testID={`${testID}-button`}
         onPress={onButtonPress}
+        disabled={isLoading}
         accessibilityRole="button"
-        accessibilityLabel={buttonLabel}
-        style={({ pressed }) => (pressed ? { opacity: 0.8 } : undefined)}
+        accessibilityLabel={isLoading ? "Loading" : buttonLabel}
+        accessibilityState={{ disabled: isLoading }}
+        style={({ pressed }) => ({
+          ...(pressed && !isLoading && { opacity: 0.8 }),
+          ...(isLoading && { opacity: 0.6 }),
+        })}
       >
-        <NotifyButtonLabel>{buttonLabel}</NotifyButtonLabel>
+        <NotifyButtonLabel>
+          {isLoading ? "Loading..." : buttonLabel}
+        </NotifyButtonLabel>
       </NotifyButton>
+      )}
     </Container>
   );
 }

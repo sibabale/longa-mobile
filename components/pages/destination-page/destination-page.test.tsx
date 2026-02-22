@@ -6,6 +6,35 @@ import { ThemeProvider as NavThemeProvider } from '@react-navigation/native';
 import { DestinationPage } from './destination-page';
 import { lightTheme } from '@/theme/styled-theme';
 
+jest.mock('@/contexts/user-country-context', () => ({
+  useUserCountry: () => null,
+}));
+
+const mockSelectSuggestion = jest.fn().mockResolvedValue({
+  id: '1',
+  name: 'Giants',
+  address: 'Giants Dugout - Oracle Park',
+  coordinates: { latitude: 37.7786, longitude: -122.3893 },
+});
+
+jest.mock('@/hooks/use-mapbox-location-search', () => ({
+  useMapboxLocationSearch: () => ({
+    suggestions: [
+      {
+        mapbox_id: '1',
+        name: 'Giants',
+        full_address: 'Giants Dugout - Oracle Park',
+        place_formatted: 'Oracle Park',
+      },
+    ],
+    isLoading: false,
+    search: jest.fn(),
+    selectSuggestion: mockSelectSuggestion,
+    clear: jest.fn(),
+    resetSession: jest.fn(),
+  }),
+}));
+
 function renderWithTheme(ui: React.ReactElement) {
   return render(
     <NavThemeProvider value={{ dark: false } as never}>
@@ -15,14 +44,6 @@ function renderWithTheme(ui: React.ReactElement) {
 }
 
 describe('DestinationPage', () => {
-  beforeEach(() => {
-    jest.useFakeTimers();
-  });
-
-  afterEach(() => {
-    jest.useRealTimers();
-  });
-
   it('renders the page title', () => {
     renderWithTheme(<DestinationPage />);
     expect(screen.getByText('Where would you like to go?')).toBeOnTheScreen();
@@ -42,9 +63,9 @@ describe('DestinationPage', () => {
     ).toBeOnTheScreen();
   });
 
-  it('renders loading state', () => {
+  it('renders Mapbox suggestions when available', () => {
     renderWithTheme(<DestinationPage />);
-    expect(screen.getByTestId('destination-page-loading')).toBeOnTheScreen();
+    expect(screen.getByText('Giants')).toBeOnTheScreen();
   });
 
   it('back button is pressable', () => {
@@ -52,50 +73,21 @@ describe('DestinationPage', () => {
     fireEvent.press(screen.getByRole('button', { name: 'Go back' }));
   });
 
-  it('search input accepts text after loading', () => {
+  it('renders Continue button', () => {
     renderWithTheme(<DestinationPage />);
-
-    act(() => {
-      jest.advanceTimersByTime(6000);
-    });
-
-    const input = screen.getByPlaceholderText('Destination');
-    fireEvent.changeText(input, 'Cape Town');
-    expect(screen.getByDisplayValue('Cape Town')).toBeOnTheScreen();
-  });
-
-  it('renders Next button after loading', () => {
-    renderWithTheme(<DestinationPage />);
-
-    act(() => {
-      jest.advanceTimersByTime(6000);
-    });
-
     expect(
-      screen.getByRole('button', { name: 'Next' })
+      screen.getByRole('button', { name: 'Continue' })
     ).toBeOnTheScreen();
   });
 
-  it('Next button is disabled when no suggestion is selected', () => {
+  it('Continue button is disabled when no suggestion is selected', () => {
     renderWithTheme(<DestinationPage />);
-
-    act(() => {
-      jest.advanceTimersByTime(6000);
-    });
-
-    const nextButton = screen.getByRole('button', { name: 'Next' });
-    expect(nextButton.props.accessibilityState?.disabled).toBe(true);
+    const continueButton = screen.getByRole('button', { name: 'Continue' });
+    expect(continueButton.props.accessibilityState?.disabled).toBe(true);
   });
 
-  it('Next button is enabled when a suggestion is selected', () => {
+  it('Continue button is enabled when a suggestion is selected', async () => {
     renderWithTheme(<DestinationPage />);
-
-    act(() => {
-      jest.advanceTimersByTime(6000);
-    });
-
-    const input = screen.getByPlaceholderText('Destination');
-    fireEvent.changeText(input, 'Giants');
 
     fireEvent.press(
       screen.getByRole('button', {
@@ -103,7 +95,11 @@ describe('DestinationPage', () => {
       })
     );
 
-    const nextButton = screen.getByRole('button', { name: 'Next' });
-    expect(nextButton.props.accessibilityState?.disabled).toBe(false);
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    const continueButton = screen.getByRole('button', { name: 'Continue' });
+    expect(continueButton.props.accessibilityState?.disabled).toBe(false);
   });
 });

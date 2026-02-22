@@ -5,6 +5,17 @@ import { ThemeProvider } from "styled-components/native";
 import { LocationSearch } from "./location-search";
 import { lightTheme } from "@/theme/styled-theme";
 
+const mockCapture = jest.fn();
+jest.mock("@/hooks/use-capture-event", () => ({
+  useCaptureEvent: () => mockCapture,
+}));
+
+const mockUseMapboxLocationSearch = jest.fn();
+jest.mock("@/hooks/use-mapbox-location-search", () => ({
+  useMapboxLocationSearch: (...args: unknown[]) =>
+    mockUseMapboxLocationSearch(...args),
+}));
+
 function renderWithTheme(ui: React.ReactElement) {
   return render(<ThemeProvider theme={lightTheme}>{ui}</ThemeProvider>);
 }
@@ -19,6 +30,15 @@ const defaultProps = {
 describe("LocationSearch", () => {
   beforeEach(() => {
     jest.useFakeTimers();
+    jest.clearAllMocks();
+    mockUseMapboxLocationSearch.mockReturnValue({
+      suggestions: [],
+      isLoading: false,
+      search: jest.fn(),
+      selectSuggestion: jest.fn(),
+      clear: jest.fn(),
+      resetSession: jest.fn(),
+    });
   });
 
   afterEach(() => {
@@ -244,6 +264,87 @@ describe("LocationSearch", () => {
 
       fireEvent.press(screen.getByRole("button", { name: "Next" }));
       expect(expoRouter.useRouter().push).toHaveBeenCalledWith("/(flow)");
+    });
+  });
+
+  describe("search focus capture", () => {
+    it("captures analytics event when search input is focused", () => {
+      renderWithTheme(<LocationSearch {...defaultProps} />);
+
+      act(() => {
+        jest.advanceTimersByTime(6000);
+      });
+
+      const input = screen.getByPlaceholderText("Destination");
+      fireEvent(input, "focus");
+
+      expect(mockCapture).toHaveBeenCalledWith("destination_search_focused", {
+        screen: "destination",
+      });
+    });
+  });
+
+  describe("primaryAction with getParams", () => {
+    it("navigates with params when getParams returns non-empty object", () => {
+      const expoRouter = require("expo-router");
+      const propsWithGetParams = {
+        ...defaultProps,
+        suggestionsData: [
+          { location: "Cape Town", fullAddress: "Cape Town, South Africa" },
+        ],
+        primaryAction: {
+          label: "Next",
+          href: "/(flow)/datetime" as const,
+          getParams: (ctx: { selected: { location: string } | null; searchText: string }) =>
+            ctx.selected ? { location: ctx.selected.location } : {},
+        },
+      };
+
+      renderWithTheme(<LocationSearch {...propsWithGetParams} />);
+
+      act(() => {
+        jest.advanceTimersByTime(6000);
+      });
+
+      fireEvent.changeText(screen.getByPlaceholderText("Destination"), "Cape");
+      fireEvent.press(
+        screen.getByRole("button", {
+          name: "Select Cape Town, Cape Town, South Africa",
+        })
+      );
+
+      fireEvent.press(screen.getByRole("button", { name: "Next" }));
+
+      expect(expoRouter.useRouter().push).toHaveBeenCalledWith({
+        pathname: "/(flow)/datetime",
+        params: { location: "Cape Town" },
+      });
+    });
+  });
+
+  describe("useMapboxSearch mode", () => {
+    it("shows loading when mapbox is loading and no suggestions yet", () => {
+      mockUseMapboxLocationSearch.mockReturnValue({
+        suggestions: [],
+        isLoading: true,
+        search: jest.fn(),
+        selectSuggestion: jest.fn(),
+        clear: jest.fn(),
+        resetSession: jest.fn(),
+      });
+
+      renderWithTheme(
+        <LocationSearch
+          {...defaultProps}
+          useMapboxSearch={true}
+          primaryAction={{ label: "Continue", href: "/(flow)/next" as const }}
+        />
+      );
+
+      const input = screen.getByPlaceholderText("Destination");
+      fireEvent.changeText(input, "Cape");
+
+      expect(screen.getByTestId("location-search-loading")).toBeOnTheScreen();
     });
   });
 });

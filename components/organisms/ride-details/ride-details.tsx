@@ -6,6 +6,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "styled-components/native";
 
 import { Text } from "@/components/atoms";
+import { getShortAddress } from "@/lib/address-utils";
+import { toUserFriendlyError } from "@/lib/error-utils";
+import { createBooking, isLongaApiConfigured } from "@/lib/longa-api";
+import { useUser } from "@/contexts/user-context";
 
 import rideData from "@/components/organisms/location-search/data.json";
 
@@ -30,6 +34,13 @@ export type RideDetailsProps = {
   destinationName?: string;
   selectedDateTime?: string;
   selectedIndex?: number;
+  selectedDriver?: string;
+  selectedPrice?: string;
+  tripId?: string;
+  pickupLat?: string;
+  pickupLng?: string;
+  destinationLat?: string;
+  destinationLng?: string;
 };
 
 function formatDateTime(isoString?: string): string | null {
@@ -55,7 +66,11 @@ function formatDateTime(isoString?: string): string | null {
 
 const rides = rideData as Array<{ driver: string }>;
 
-function getDriverName(selectedIndex?: number): string {
+function getDriverName(
+  selectedIndex?: number,
+  selectedDriver?: string,
+): string {
+  if (selectedDriver) return selectedDriver;
   if (selectedIndex == null || selectedIndex < 0 || selectedIndex >= rides.length) {
     return "Your driver";
   }
@@ -69,27 +84,93 @@ export function RideDetails({
   destinationName = "your destination",
   selectedDateTime,
   selectedIndex,
+  selectedDriver,
+  selectedPrice,
+  tripId,
+  pickupLat,
+  pickupLng,
+  destinationLat,
+  destinationLng,
 }: RideDetailsProps) {
   const theme = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { identifierForVendor } = useUser();
   const { width } = useWindowDimensions();
   const contentWidth = width - CONTENT_PADDING;
   const backgroundColor = theme.colors.skeletonBg;
   const foregroundColor = theme.colors.skeletonFg;
 
   const [isLoading, setIsLoading] = useState(true);
+  const [isConfirming, setIsConfirming] = useState(false);
+  const [confirmError, setConfirmError] = useState<string | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => setIsLoading(false), LOADING_DURATION_MS);
     return () => clearTimeout(timer);
   }, []);
 
-  const handleDonePress = useCallback(() => {
-    router.replace("/(flow)/(tabs)" as Parameters<typeof router.replace>[0]);
-  }, [router]);
+  const canCreateBooking =
+    isLongaApiConfigured() &&
+    Boolean(
+      tripId &&
+        identifierForVendor &&
+        pickupLat &&
+        pickupLng &&
+        destinationLat &&
+        destinationLng &&
+        selectedDateTime &&
+        pickupLocation &&
+        destinationName,
+    );
 
-  const driverName = getDriverName(selectedIndex);
+  const handleDonePress = useCallback(async () => {
+    if (canCreateBooking) {
+      setIsConfirming(true);
+      setConfirmError(null);
+      try {
+        await createBooking(identifierForVendor!, {
+          driverTripId: tripId!,
+          pickupAddress: pickupLocation!,
+          pickupLat: Number(pickupLat),
+          pickupLng: Number(pickupLng),
+          destinationAddress: destinationName!,
+          destinationLat: Number(destinationLat),
+          destinationLng: Number(destinationLng),
+          departureAt: selectedDateTime!,
+        });
+        router.replace({
+          pathname: "/(flow)/match-success",
+          params: {
+            pickupLocation: pickupLocation ?? "",
+            destinationName: destinationName ?? "",
+            selectedDateTime: selectedDateTime!,
+          },
+        } as Parameters<typeof router.replace>[0]);
+      } catch (e) {
+        const { message } = toUserFriendlyError(e);
+        setConfirmError(message);
+      } finally {
+        setIsConfirming(false);
+      }
+    } else {
+      router.replace("/(flow)/(tabs)" as Parameters<typeof router.replace>[0]);
+    }
+  }, [
+    canCreateBooking,
+    destinationLat,
+    destinationLng,
+    destinationName,
+    identifierForVendor,
+    pickupLat,
+    pickupLng,
+    pickupLocation,
+    router,
+    selectedDateTime,
+    tripId,
+  ]);
+
+  const driverName = getDriverName(selectedIndex, selectedDriver);
   const formattedDateTime = formatDateTime(selectedDateTime);
 
   if (isLoading) {
@@ -165,8 +246,8 @@ export function RideDetails({
           fontFamily={theme.fonts.semiBold}
           color={theme.colors.title}
         >
-          {driverName} will pick you up at {pickupLocation} for your trip to{" "}
-          {destinationName}
+          {driverName} will pick you up at {getShortAddress(pickupLocation)} for
+          your trip to {getShortAddress(destinationName)}
         </Text>
         {formattedDateTime && (
           <Text
@@ -182,14 +263,34 @@ export function RideDetails({
         )}
       </ContentSection>
       <ButtonContainer style={{ paddingBottom: insets.bottom + 24 }}>
+        {confirmError && (
+          <Text
+            testID={`${testID}-confirm-error`}
+            fontSize="14px"
+            fontFamily={theme.fonts.regular}
+            color={theme.colors.error ?? "#DC3545"}
+            textAlign="center"
+            style={{ marginBottom: 8 }}
+          >
+            {confirmError}
+          </Text>
+        )}
         <DoneButton
           testID={`${testID}-done-button`}
           onPress={handleDonePress}
+          disabled={isConfirming}
           accessibilityRole="button"
-          accessibilityLabel="Done"
-          style={({ pressed }) => (pressed ? { opacity: 0.8 } : undefined)}
+          accessibilityLabel={canCreateBooking ? "Confirm ride" : "Done"}
+          accessibilityState={{ disabled: isConfirming }}
+          style={({ pressed }) => (pressed && !isConfirming ? { opacity: 0.8 } : undefined)}
         >
-          <DoneButtonLabel>Done</DoneButtonLabel>
+          <DoneButtonLabel>
+            {isConfirming
+              ? "Confirming..."
+              : canCreateBooking
+                ? "Confirm ride"
+                : "Done"}
+          </DoneButtonLabel>
         </DoneButton>
       </ButtonContainer>
     </Container>
